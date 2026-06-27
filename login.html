@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — ISC Attendance</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="panel">
+    <div class="eyebrow">ISC Attendance</div>
+    <h1 class="headline">Masuk ke sistem</h1>
+
+    <div class="field">
+      <label for="username">Username</label>
+      <input type="text" id="username" placeholder="Masukkan username" autocomplete="username">
+    </div>
+
+    <div class="field">
+      <label for="password">Kata Sandi</label>
+      <input type="password" id="password" placeholder="Masukkan kata sandi" autocomplete="current-password">
+    </div>
+
+    <p class="error-text" id="errorText"></p>
+
+    <button class="btn" id="loginBtn">Masuk</button>
+    <p class="mode-banner" id="modeBanner"></p>
+  </div>
+
+  <script type="module">
+    import { usingMockMode } from './js/db.js';
+
+    const DEMO_USER = "admin";
+    const DEMO_PASS = "isc2026";
+
+    const usernameEl = document.getElementById('username');
+    const passwordEl = document.getElementById('password');
+    const errorEl = document.getElementById('errorText');
+    const modeBanner = document.getElementById('modeBanner');
+
+    modeBanner.textContent = usingMockMode
+      ? "[ Mode Demo ]"
+      : "Terhubung ke Firebase";
+
+    function attemptLogin() {
+      const user = usernameEl.value.trim();
+      const pass = passwordEl.value;
+
+      if (user === DEMO_USER && pass === DEMO_PASS) {
+        errorEl.textContent = "";
+        window.location.href = "input.html";
+      } else {
+        errorEl.textContent = "Username atau kata sandi salah.";
+      }
+    }
+
+    document.getElementById('loginBtn').addEventListener('click', attemptLogin);
+    [usernameEl, passwordEl].forEach(el =>
+      el.addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(); })
+    );
+  </script>
+
+</body>
+</html>

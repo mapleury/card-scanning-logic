@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scan Kartu — ISC Attendance</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="panel">
+    <div class="eyebrow">Langkah 2 dari 2</div>
+    <h1 class="headline" id="greeting">Posisikan kartu Anda</h1>
+
+    <div class="scanner" id="scanner">
+      <video id="camera" autoplay playsinline muted></video>
+      <div class="empty-state" id="emptyState">Mengaktifkan kamera…</div>
+      <div class="sweep" id="sweep"></div>
+      <div class="bracket tl"></div>
+      <div class="bracket tr"></div>
+      <div class="bracket bl"></div>
+      <div class="bracket br"></div>
+    </div>
+
+    <div id="status" class="status">Tekan "Scan Kartu" ketika kartu sudah siap</div>
+
+    <button class="btn" id="scanBtn" style="margin-top:16px;">Scan Kartu</button>
+
+    <div class="nav-row">
+      <a href="#" class="nav-btn" id="logActivity">
+        <svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Activity Log
+      </a>
+      <a href="#" class="nav-btn" id="reportProblem">
+        <svg viewBox="0 0 24 24" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Lapor Masalah
+      </a>
+      <a href="input.html" class="nav-btn" id="changeName">
+        <svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Ganti Nama
+      </a>
+    </div>
+
+    <p class="mode-banner" id="modeBanner"></p>
+  </div>
+
+  <script type="module">
+    import { recordAttendance, usingMockMode } from './js/db.js';
+
+    const name = localStorage.getItem("currentName");
+    const video = document.getElementById('camera');
+    const emptyState = document.getElementById('emptyState');
+    const statusEl = document.getElementById('status');
+    const scanBtn = document.getElementById('scanBtn');
+    const scanner = document.getElementById('scanner');
+    const greeting = document.getElementById('greeting');
+    const modeBanner = document.getElementById('modeBanner');
+
+    modeBanner.textContent = usingMockMode
+      ? "[ Data disimpan secara lokal, belum ke Firebase ]"
+      : "Terhubung ke Firebase";
+
+    if (!name) {
+      window.location.href = "input.html";
+    } else {
+      greeting.textContent = "Halo, " + name;
+    }
+
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+      .then(stream => {
+        video.srcObject = stream;
+        emptyState.style.display = 'none';
+      })
+      .catch(err => {
+        emptyState.textContent = "Gagal mengakses kamera: " + err.message;
+      });
+
+    function setStatus(text, kind) {
+      statusEl.textContent = text;
+      statusEl.classList.remove('success', 'error');
+      if (kind) statusEl.classList.add(kind);
+    }
+
+    scanBtn.addEventListener('click', async () => {
+      scanBtn.disabled = true;
+      scanner.classList.add('locking');
+      setStatus("Memindai…");
+
+      try {
+        await recordAttendance(name, "hadir");
+        setTimeout(() => {
+          scanner.classList.remove('locking');
+          setStatus(name + " tercatat hadir.", "success");
+          scanBtn.disabled = false;
+        }, 350);
+      } catch (err) {
+        scanner.classList.remove('locking');
+        setStatus("Gagal menyimpan: " + err.message, "error");
+        scanBtn.disabled = false;
+      }
+    });
+
+    document.getElementById('logActivity').addEventListener('click', e => {
+      e.preventDefault();
+      alert("Halaman riwayat aktivitas belum tersedia di demo ini.");
+    });
+    document.getElementById('reportProblem').addEventListener('click', e => {
+      e.preventDefault();
+      alert("Formulir lapor masalah belum tersedia di demo ini.");
+    });
+  </script>
+
+</body>
+</html>
